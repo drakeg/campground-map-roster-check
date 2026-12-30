@@ -13,6 +13,7 @@ from flask import (Flask, Response, abort, g, redirect, render_template, request
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from rostercheck.branding import validate_accent
 from rostercheck.core import export_csv, reconcile
 from rostercheck.report import render
 
@@ -54,6 +55,7 @@ def create_app(data_dir=None):
         db.executescript(SCHEMA)
         db.execute("INSERT OR IGNORE INTO settings VALUES ('secret',?)", (secrets.token_hex(32),))
         db.execute("INSERT OR IGNORE INTO settings VALUES ('park','Campground')")
+        db.execute("INSERT OR IGNORE INTO settings VALUES ('accent','#21635e')")
         app.secret_key = db.execute("SELECT value FROM settings WHERE key='secret'").fetchone()[0]
     app.config.update(MAX_CONTENT_LENGTH=11 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
                       SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1")
@@ -91,7 +93,7 @@ def create_app(data_dir=None):
     def context():
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(32)
-        return {"csrf": session["csrf"], "park": setting("park")}
+        return {"csrf": session["csrf"], "park": setting("park"), "accent": setting("accent")}
 
     @app.after_request
     def headers(response):
@@ -253,7 +255,7 @@ def create_app(data_dir=None):
         row = get_review(review_id)
         result = json.loads(row["result"])
         if kind == "html":
-            content = render(result, setting("park"), row["revision"], row["roster_name"], row["map_name"])
+            content = render(result, setting("park"), row["revision"], row["roster_name"], row["map_name"], setting("accent"))
             name, mime = "report.html", "text/html"
         elif kind == "csv":
             content, name, mime = export_csv(result), "exceptions.csv", "text/csv"
@@ -281,7 +283,9 @@ def create_app(data_dir=None):
                         park = request.form.get("park", "").strip()
                         if not 1 <= len(park) <= 120:
                             raise ValueError("Enter a campground name.")
+                        accent = validate_accent(request.form.get("accent", setting("accent")))
                         db.execute("UPDATE settings SET value=? WHERE key='park'", (park,))
+                        db.execute("UPDATE settings SET value=? WHERE key='accent'", (accent,))
                     elif action == "invite":
                         username, hashed = credentials()
                         role = request.form.get("role")

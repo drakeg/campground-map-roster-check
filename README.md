@@ -16,7 +16,7 @@ docker compose up -d --build web
 # Open http://localhost:8106 or the Docker host's private LAN IP on port 8106.
 ```
 
-Create the first owner in the browser; then upload the synthetic fixture pair or your own files. Owner/admin can manage accounts and campground name. Every reviewer sees only their own saved reviews. Deploy separate instances/volumes for separate customers. No default credentials. Do not expose this private LAN configuration to the internet; use a TLS reverse proxy, COOKIE_SECURE=1, private bootstrap access, firewall and rate limiting for any separately approved public deployment. Set PORT and BIND_ADDRESS as needed.
+Create the first owner in the browser; then upload the synthetic fixture pair or your own files. Owner/admin can manage accounts, campground name and an accessible brand accent. Every reviewer sees only their own saved reviews. Deploy separate instances/volumes for separate customers. No default credentials. Do not expose this private LAN configuration to the internet; use a TLS reverse proxy, COOKIE_SECURE=1, private bootstrap access, firewall and rate limiting for any separately approved public deployment. Set PORT and BIND_ADDRESS as needed.
 
 ### Batch CLI
 ```sh
