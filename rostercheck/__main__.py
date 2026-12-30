@@ -13,6 +13,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--park", default="Campground")
     parser.add_argument("--revision", default="Unspecified")
+    parser.add_argument("--accent", default="#21635e")
     args = parser.parse_args()
     try:
         targets = [args.out / "report.html", args.out / "exceptions.csv"]
@@ -26,7 +27,7 @@ def main():
         result = reconcile(args.roster.read_text(encoding="utf-8-sig"), args.map.read_text(encoding="utf-8-sig"))
         args.out.mkdir(parents=True, exist_ok=True)
         for target, content in zip(targets, (render(result, args.park, args.revision,
-                                                   args.roster.name, args.map.name), export_csv(result))):
+                                                   args.roster.name, args.map.name, args.accent), export_csv(result))):
             with target.open("x", encoding="utf-8", newline="") as stream:
                 stream.write(content)
         print(f"{len(result['issues'])} findings; reports written to {args.out}")
