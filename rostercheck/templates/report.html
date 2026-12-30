@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ park }} · Map review</title>
+<style>
+:root{color-scheme:light;--ink:#233633;--muted:#546560;--line:#becbc5;--accent:#21635e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:#fff}
+main{max-width:860px;margin:auto;padding:40px 28px}header{border-top:7px solid var(--accent);padding-top:20px;border-bottom:1px solid var(--line);padding-bottom:20px}
+h1{font:normal 36px/1.15 Georgia,serif;margin:6px 0}h2{font:normal 24px Georgia,serif;margin:32px 0 12px}p{margin:8px 0;overflow-wrap:anywhere}.muted,footer{color:var(--muted)}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-bottom:1px solid var(--line);padding:16px 0;margin:0}dt{font-size:13px;color:var(--muted)}dd{font-size:28px;margin:0;font-variant-numeric:tabular-nums}
+article{border-top:1px solid var(--line);padding:15px 0;break-inside:avoid}article strong{color:var(--accent)}a{color:var(--accent);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}li{overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding-top:16px;font-size:12px;margin-top:32px}
+@media(max-width:480px){main{padding:24px 16px}h1{font-size:30px}dl{grid-template-columns:1fr 1fr}dd{font-size:24px}}@media print{main{max-width:none;padding:0}body{font-size:11pt}header{border-top:3px solid #333}h2{break-after:avoid}a{color:#222}footer{color:#333}@page{margin:15mm}}
+</style><main><header><p class="muted">{{ park }} · {{ revision }}</p><h1>Map roster review</h1><p>{{ 'Review required before reprint' if result.issues else 'No exceptions detected by these checks' }}</p></header>
+<dl><div><dt>Roster records</dt><dd>{{ result.roster_count }}</dd></div><div><dt>Map features</dt><dd>{{ result.map_count }}</dd></div><div><dt>Findings</dt><dd>{{ result.issues|length }}</dd></div></dl>
+<p class="muted">Valid polygons: {{ result.valid_geometry_count }}. This review compares supplied IDs and planar geometry only; it is not a survey, map approval or verification of physical sites.</p>
+<h2>Exceptions</h2>{% for issue in result.issues %}<article><strong>{{ issue.code.replace('_',' ') }}</strong><p>{{ issue.labels }}</p><p>{{ issue.detail }}</p><p>{% for ref in issue.sources %}<a href="#{{ ref }}">{{ ref }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p></article>{% else %}<p>No exceptions found.</p>{% endfor %}
+<h2>Source register</h2><p>Roster: {{ roster_name }}<br>Map: {{ map_name }}</p><ol>{% for e in result.sources %}<li id="{{ e.ref }}"><strong>{{ e.ref }}</strong> — <span style="white-space:pre-wrap">{{ e.label }}</span></li>{% endfor %}</ol>
+<footer>Developed by Mad Mallard Solutions · MIT License</footer></main></html>
