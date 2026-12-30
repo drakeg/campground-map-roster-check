@@ -7,3 +7,5 @@ Local verification on MacBook Pro, ARM64 Docker: image built, Ruff passed, four 
 
 - Follow-up: six tests, local Compose smoke, two green CI runs on 8e17c81, mobile and desktop viewport checks, print-media preview. Added account password changes, owner recovery and local rate limiting with regression tests, passed eight tests locally and both CI runs; PR #1 merged at 40fb810 and LAN health verified.
 - Sprint 4: Configurable accessible customer accent, concurrent owner bootstrap regression and SQLite backup/restore verification.
+
+- Sprint 4 security follow-up: update Flask to 3.1.3 and Werkzeug to 3.1.9 in response to GitHub Dependabot alerts; rerun checks.

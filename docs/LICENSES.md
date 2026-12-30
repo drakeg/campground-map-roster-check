@@ -5,7 +5,7 @@ Original project code: MIT. The build uses the official Python 3.13 slim Bookwor
 Runtime packages are individually pinned. Observed wheel metadata and bundled notices on ARM64:
 - Shapely 2.1.2: BSD-3-Clause; LICENSE.txt and LICENSE_GEOS (bundled GEOS LGPL).
 - Jinja2 3.1.6: BSD-3-Clause; LICENSE.txt.
-- Flask 3.1.2, Werkzeug 3.1.3, Click 8.2.1, MarkupSafe 3.0.2, ItsDangerous 2.2.0, Blinker 1.9.0: BSD license notices present.
+- Flask 3.1.3, Werkzeug 3.1.9, Click 8.2.1, MarkupSafe 3.0.2, ItsDangerous 2.2.0, Blinker 1.9.0: BSD license notices present.
 - NumPy 2.2.6: BSD-3-Clause plus bundled component notices in distribution license.
 - Gunicorn 23.0.0: MIT; packaging 25.0: Apache-2.0 or BSD-2-Clause.
 - pip and base OS have additional bundled notices; test-only Ruff has its own MIT notice.
