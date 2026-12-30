@@ -1,0 +1,8 @@
+code,original_labels,source_refs
+DUPLICATE_MAP,EXTRA | EXTRA,map-6 | map-7
+DUPLICATE_ROSTER,A1 |  a1 ,roster-2 | roster-3
+INVALID_GEOMETRY,D4,map-4
+MISSING_FROM_MAP,MISSING,roster-8
+MISSING_FROM_ROSTER,EXTRA | EXTRA,map-6 | map-7
+NORMALIZATION_COLLISION,A1 |  a1 ,roster-2 | roster-3
+OVERLAP,B2 | C3,map-2 | map-3

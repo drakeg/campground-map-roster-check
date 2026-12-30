@@ -1,0 +1,24 @@
+services:
+  check:
+    build: .
+    profiles: [cli]
+    network_mode: none
+    read_only: true
+    volumes:
+      - "${INPUT_DIR:-./fixtures}:/inputs:ro"
+      - "${OUTPUT_DIR:-./output}:/output"
+    command: ["--roster", "/inputs/roster.csv", "--map", "/inputs/sites.geojson", "--out", "/output", "--park", "${PARK_NAME:-Synthetic park}", "--revision", "${MAP_REVISION:-Demo}"]
+  web:
+    build: .
+    user: "10001:10001"
+    entrypoint: ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "rostercheck.web:app"]
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8106}:8000"
+    environment:
+      DATA_DIR: /data
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+    volumes:
+      - web-data:/data
+    restart: unless-stopped
+volumes:
+  web-data:
