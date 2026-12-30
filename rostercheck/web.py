@@ -26,6 +26,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_owner ON users(role) WHERE role='owner';
 CREATE TABLE IF NOT EXISTS sessions (
  token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS attempts_ip ON login_attempts(ip,at);
 CREATE TABLE IF NOT EXISTS reviews (
  id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users(id), revision TEXT NOT NULL,
  roster_name TEXT NOT NULL, map_name TEXT NOT NULL, result TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP
@@ -153,10 +155,21 @@ def create_app(data_dir=None):
         if not conn().execute("SELECT 1 FROM users LIMIT 1").fetchone():
             return redirect(url_for("setup"))
         if request.method == "POST":
+            ip = request.remote_addr or "unknown"
+            now = int(time.time())
+            with conn() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("DELETE FROM login_attempts WHERE at<=?", (now - 300,))
+                attempts = db.execute("SELECT COUNT(*) FROM login_attempts WHERE ip=?", (ip,)).fetchone()[0]
+                if attempts >= 10:
+                    return page("login", "Too many attempts. Try again in five minutes."), 429
+                db.execute("INSERT INTO login_attempts VALUES (?,?)", (ip, now))
             user = conn().execute("SELECT * FROM users WHERE username=? AND active=1",
                                   (request.form.get("username", "").strip().casefold(),)).fetchone()
             password = request.form.get("password", "")
             if user and len(password) <= 128 and check_password_hash(user["password"], password):
+                with conn() as db:
+                    db.execute("DELETE FROM login_attempts WHERE ip=?", (ip,))
                 sign_in(user["id"])
                 return redirect(url_for("home"))
             return page("login", "Incorrect username or password."), 401
@@ -169,6 +182,25 @@ def create_app(data_dir=None):
                 db.execute("DELETE FROM sessions WHERE token=?", (digest(session["auth"]),))
         session.clear()
         return redirect(url_for("login"))
+
+    @app.route("/account", methods=["GET", "POST"])
+    def account():
+        if not g.user:
+            return redirect(url_for("login"))
+        if request.method == "POST":
+            current = request.form.get("current", "")
+            new = request.form.get("password", "")
+            if len(current) > 128 or not check_password_hash(g.user["password"], current):
+                return page("account", "Current password is incorrect."), 400
+            if not 12 <= len(new) <= 128:
+                return page("account", "Use 12–128 characters."), 400
+            with conn() as db:
+                db.execute("UPDATE users SET password=? WHERE id=?", (generate_password_hash(new), g.user["id"]))
+                db.execute("DELETE FROM sessions WHERE user_id=?", (g.user["id"],))
+                db.execute("INSERT INTO audit(actor,action) VALUES (?,'Password changed')", (g.user["id"],))
+            session.clear()
+            return redirect(url_for("login"))
+        return page("account")
 
     @app.get("/")
     def home():

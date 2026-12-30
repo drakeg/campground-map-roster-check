@@ -4,3 +4,5 @@
 - Sprint 3: Local web workspace (approved follow-up): atomic owner setup, DB auth/revocable sessions, delegated roles, per-user results, customer-per-install separation, name branding, uploads/downloads/deletion. Acceptance: functional tests, local deployment and visual review. See backlog for release gates.
 
 Local verification on MacBook Pro, ARM64 Docker: image built, Ruff passed, four unittest cases passed, badge check passed, Compose generated exactly seven expected findings, LAN health and first-owner setup route responded at port 8106. CI and visual checks pending at time of this record.
+
+- Follow-up: six tests, local Compose smoke, two green CI runs on 8e17c81, mobile and desktop viewport checks, print-media preview. Added account password changes, owner recovery and local rate limiting with regression tests, pending rerun.

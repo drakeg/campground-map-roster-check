@@ -42,3 +42,21 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.client.get("/admin").status_code, 403)
         another = create_app(self.temp.name).test_client()
         self.assertEqual(another.get("/setup").location, "/login")
+
+    def test_password_change_and_recovery(self):
+        from rostercheck.recovery import recover
+
+        self.post("/setup", {"username": "owner", "password": "test-password-123", "park": "Park"}, "/setup")
+        self.assertEqual(self.post("/account", {"current": "test-password-123", "password": "new-password-123"}, "/account").status_code, 302)
+        self.assertEqual(self.client.get("/").location, "/login")
+        self.assertEqual(self.post("/login", {"username": "owner", "password": "new-password-123"}, "/login").status_code, 302)
+        recover(Path(self.temp.name) / "workspace.sqlite3", "recovered-password")
+        self.assertEqual(self.client.get("/").location, "/login")
+        self.assertEqual(self.post("/login", {"username": "owner", "password": "recovered-password"}, "/login").status_code, 302)
+
+    def test_rate_limit(self):
+        self.post("/setup", {"username": "owner", "password": "test-password-123", "park": "Park"}, "/setup")
+        self.post("/logout", {})
+        for _ in range(10):
+            self.assertEqual(self.post("/login", {"username": "owner", "password": "wrong"}, "/login").status_code, 401)
+        self.assertEqual(self.post("/login", {"username": "owner", "password": "test-password-123"}, "/login").status_code, 429)
