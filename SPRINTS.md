@@ -9,3 +9,5 @@ Local verification on MacBook Pro, ARM64 Docker: image built, Ruff passed, four 
 - Sprint 4: Configurable accessible customer accent, concurrent owner bootstrap regression and SQLite backup/restore verification.
 
 - Sprint 4 security follow-up: update Flask to 3.1.3 and Werkzeug to 3.1.9 in response to GitHub Dependabot alerts; rerun checks.
+
+- Sprint 5: In-app downloadable synthetic CSV and GeoJSON example inputs, including Docker packaging and download regression tests.

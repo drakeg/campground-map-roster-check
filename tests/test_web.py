@@ -21,6 +21,19 @@ class WebTest(unittest.TestCase):
         data["csrf"] = re.search(rb'name="csrf" value="([^"]+)"', response.data)[1].decode()
         return self.client.post(path, data=data)
 
+    def test_example_downloads(self):
+        for name, mime in (("roster.csv", "text/csv"), ("sites.geojson", "application/geo+json")):
+            with self.client.get("/examples/" + name) as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.mimetype, mime)
+                self.assertIn("attachment", response.headers["Content-Disposition"])
+                self.assertEqual(response.data, Path("fixtures", name).read_bytes())
+        self.assertEqual(self.client.get("/examples/expected.csv").status_code, 404)
+        self.post("/setup", {"username": "owner", "password": "test-password-123", "park": "Park"}, "/setup")
+        page = self.client.get("/").data
+        self.assertIn(b"/examples/roster.csv", page)
+        self.assertIn(b"/examples/sites.geojson", page)
+
     def test_workflow(self):
         self.assertEqual(self.client.post("/setup", data={"csrf": ""}).status_code, 400)
         response = self.post("/setup", {"username": "owner", "password": "test-password-123", "park": "Cedar Test"}, "/setup")
