@@ -10,7 +10,7 @@ from contextlib import closing
 from pathlib import Path
 
 from flask import (Flask, Response, abort, g, redirect, render_template, request,
-                   session, url_for)
+                   send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from rostercheck.branding import validate_accent
@@ -211,6 +211,14 @@ def create_app(data_dir=None):
         reviews = conn().execute("SELECT id,revision,created FROM reviews WHERE owner_id=? ORDER BY id DESC",
                                  (g.user["id"],)).fetchall()
         return page("home", reviews=reviews)
+
+    @app.get("/examples/<name>")
+    def example(name):
+        examples = {"roster.csv": "text/csv", "sites.geojson": "application/geo+json"}
+        if name not in examples:
+            abort(404)
+        fixture = Path(__file__).resolve().parent.parent / "fixtures" / name
+        return send_file(fixture, mimetype=examples[name], as_attachment=True, download_name=name)
 
     @app.post("/reviews")
     def create_review():

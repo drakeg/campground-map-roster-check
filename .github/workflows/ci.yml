@@ -18,5 +18,7 @@ jobs:
       - run: python scripts/check_fixture.py output/exceptions.csv
       - run: docker compose up -d --build web
       - run: curl --retry 12 --retry-all-errors --retry-connrefused --retry-delay 2 --fail http://localhost:8106/health
+      - run: curl --fail --silent http://localhost:8106/examples/roster.csv | cmp fixtures/roster.csv -
+      - run: curl --fail --silent http://localhost:8106/examples/sites.geojson | cmp fixtures/sites.geojson -
       - if: always()
         run: docker compose down
